@@ -1,0 +1,1076 @@
+<!doctype html><html><head><meta charset=utf8><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1D6B73"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Prontuários"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Prontuários e Atendimentos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@400;600&display=swap">
+<style>
+/* Layout: lista de pacientes à esquerda, prontuário à direita; no celular uma coluna por vez. */
+:root{
+  --bg:#F3F6F6; --surface:#FFFFFF; --ink:#14292B; --muted:#5A6F71; --line:#D6E1E1;
+  --accent:#1D6B73; --accent-ink:#FFFFFF; --accent-soft:#DDEEEF;
+  --warn:#8A5200; --warn-soft:#FBEFD8; --falta:#9B3B4A; --falta-soft:#F8E4E7; --ok:#2A7A4B;
+  --f-ui:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --f-doc:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1A1B; --surface:#152527; --ink:#E4EFEF; --muted:#94AAAC; --line:#28393B;
+  --accent:#5DBAC4; --accent-ink:#07191B; --accent-soft:#1B3B3F;
+  --warn:#E3B462; --warn-soft:#3A2E18; --falta:#E58E9C; --falta-soft:#3B1F25; --ok:#6CC891; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1A1B; --surface:#152527; --ink:#E4EFEF; --muted:#94AAAC; --line:#28393B;
+  --accent:#5DBAC4; --accent-ink:#07191B; --accent-soft:#1B3B3F;
+  --warn:#E3B462; --warn-soft:#3A2E18; --falta:#E58E9C; --falta-soft:#3B1F25; --ok:#6CC891; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-ui);margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 56px}
+h1,h2,h3{margin:0;font-weight:600;text-wrap:balance}
+h1{font-size:20px;letter-spacing:-.01em}
+h2{font-size:20px}
+h3{font-size:15px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand small{color:var(--muted);font-size:12.5px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{font:inherit;font-weight:500;border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:8px;cursor:pointer}
+.tab:hover{background:var(--accent-soft);color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding:3px 10px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.pill.warn{color:var(--warn);background:var(--warn-soft);border-color:transparent}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grow{flex:1 1 180px;min-width:0}
+.muted{color:var(--muted)}
+.hint{font-size:13px;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:4px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;line-height:1.55}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn{font:inherit;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--ink);background:var(--accent-soft)}
+.btn.danger{color:var(--falta)}
+.btn.danger.armed{background:var(--falta);color:var(--surface);border-color:var(--falta)}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn.sm{padding:4px 10px;font-size:13px}
+.split{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:start}
+.back{display:none;align-self:flex-start}
+@media (max-width:860px){
+  .split{grid-template-columns:minmax(0,1fr)}
+  .split.has-sel #sideList{display:none}
+  .split:not(.has-sel) #patientPane{display:none}
+  .back{display:inline-flex}
+}
+#sideList{position:sticky;top:12px}
+@media (max-width:860px){#sideList{position:static}}
+.plist{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.pgroup{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 4px;font-weight:600}
+.pitem{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;font:inherit;width:100%;border:0;background:transparent;color:var(--ink);padding:8px 10px;border-radius:8px;cursor:pointer}
+.pitem:hover{background:var(--accent-soft)}
+.pitem[aria-current="true"]{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.pitem b{font-weight:600}
+.pitem span{font-size:12.5px;color:var(--muted)}
+.chip{display:inline-block;font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
+.chip.falta{background:var(--falta-soft);color:var(--falta)}
+.chip.enc{background:var(--warn-soft);color:var(--warn)}
+.chip.alta{background:var(--warn-soft);color:var(--warn)}
+.empty{padding:28px 20px;text-align:left}
+.empty ol{margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.phead{display:flex;flex-direction:column;gap:12px}
+.phead .title{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.phead .title h2{overflow-wrap:anywhere}
+.counts{font-size:13px;color:var(--muted)}
+.field{min-width:0}
+.f-date{flex:0 0 160px}
+.f-kind{flex:0 0 190px}
+.f-conv{flex:0 1 260px}
+.outbox{display:flex;flex-direction:column;gap:6px;border:1px solid var(--accent);border-radius:8px;padding:12px;background:var(--accent-soft)}
+.outbox textarea{font-family:var(--f-doc);font-size:16px;background:var(--surface)}
+textarea.doc{font-family:var(--f-doc);font-size:16px}
+.tl-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.entry{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 14px;padding:14px 0;border-top:1px solid var(--line)}
+.entry:first-child{border-top:0}
+.edate{font-variant-numeric:tabular-nums;font-weight:600;line-height:1.2}
+.edate small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.etext{font-family:var(--f-doc);font-size:16px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0}
+.etext.none{color:var(--muted);font-style:italic}
+.eact{display:flex;gap:4px;margin-top:6px}
+.entry.editing{display:block}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:var(--accent-soft);font-weight:600;font-size:13px;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td select{padding:4px 8px}
+.sum{display:flex;flex-direction:column;gap:6px;font-variant-numeric:tabular-nums}
+.sum .total{font-weight:600;font-size:17px;margin-top:6px}
+.sum .blank{color:var(--warn)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.crow{display:grid;grid-template-columns:minmax(120px,2fr) 90px minmax(100px,1fr) auto;gap:8px;align-items:end;margin-bottom:8px}
+@media (max-width:560px){.crow{grid-template-columns:1fr 1fr}}
+details>summary{cursor:pointer;font-weight:500;color:var(--muted)}
+details[open]>summary{margin-bottom:10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;max-width:min(92vw,520px);font-size:14px;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.banner{margin-bottom:16px;padding:10px 14px;border-radius:var(--r);background:var(--warn-soft);color:var(--warn);font-size:14px}
+.note{font-size:13px;color:var(--muted);line-height:1.5}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:no-preference){.pitem,.btn,.tab{transition:background .12s,border-color .12s}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Prontuários e Atendimentos</h1>
+      <small id="who"></small>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Seções">
+      <button class="tab" role="tab" data-view="pacientes" aria-selected="true">Pacientes</button>
+      <button class="tab" role="tab" data-view="planilha" aria-selected="false">Planilha do mês</button>
+      <button class="tab" role="tab" data-view="config" aria-selected="false">Configurações</button>
+    </nav>
+    <span id="saveState" class="pill" role="status">Carregando</span>
+  </header>
+  <div id="banner"></div>
+
+  <section id="view-pacientes" class="split">
+    <aside id="sideList" class="card">
+      <h3>Adicionar paciente</h3>
+      <form id="addForm" class="stack" style="gap:10px;margin-top:10px" autocomplete="off">
+        <div class="field"><label for="addName">Nome</label><input id="addName" placeholder="Ex.: Fulano de Tal" required></div>
+        <div class="field"><label for="addConv">Convênio</label><select id="addConv"></select></div>
+        <button class="btn primary" type="submit">Adicionar paciente</button>
+      </form>
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0 12px">
+      <label for="search">Buscar</label>
+      <input id="search" type="search" placeholder="Nome do paciente">
+      <div id="plist" class="plist"></div>
+    </aside>
+    <div id="patientPane" class="stack"></div>
+  </section>
+
+  <section id="view-planilha" hidden>
+    <div class="row" style="margin-bottom:16px;align-items:flex-end">
+      <div class="field" style="flex:0 0 200px"><label for="monthPick">Mês</label><input id="monthPick" type="month"></div>
+      <button id="dlXlsx" class="btn primary" type="button">Baixar planilha (.xlsx)</button>
+      <span id="monthInfo" class="hint"></span>
+    </div>
+    <div class="cols">
+      <div id="monthTable" class="stack"></div>
+      <div id="monthSum" class="card sum"></div>
+    </div>
+  </section>
+
+  <section id="view-config" hidden></section>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+/* Camada local: substitui o armazenamento e os downloads do Claude por IndexedDB e download do aparelho. */
+(function(){
+  const DB_NAME='prontuarios-app',STORE='docs';
+  let dbp=null;
+  function openDB(){
+    if(dbp)return dbp;
+    dbp=new Promise((res,rej)=>{
+      if(!window.indexedDB){rej(new Error('sem indexedDB'));return}
+      const r=indexedDB.open(DB_NAME,1);
+      r.onupgradeneeded=()=>{r.result.createObjectStore(STORE,{keyPath:'id'})};
+      r.onsuccess=()=>res(r.result);
+      r.onerror=()=>rej(r.error);
+    });
+    return dbp;
+  }
+  function tx(mode,fn){
+    return openDB().then(db=>new Promise((res,rej)=>{
+      const t=db.transaction(STORE,mode);const st=t.objectStore(STORE);
+      let out;try{out=fn(st)}catch(e){rej(e);return}
+      t.oncomplete=()=>res(out&&out.result!==undefined?out.result:undefined);
+      t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('abortado'));
+    }));
+  }
+  const col={
+    doc(id){return{
+      set(data){return tx('readwrite',st=>st.put({id,data:JSON.parse(JSON.stringify(data))}))},
+      delete(){return tx('readwrite',st=>st.delete(id))}
+    }},
+    onSnapshot(ok,err){
+      tx('readonly',st=>st.getAll()).then(rows=>{
+        ok({docs:rows.map(r=>({id:r.id,data:()=>r.data})),metadata:{fromCache:false}});
+      }).catch(e=>{if(err)err({code:'idb'})});
+      return()=>{};
+    }
+  };
+  const dbApi={collection(){return col}};
+  const userApi={id:async()=>'local'};
+  const mime={xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',pdf:'application/pdf',json:'application/json'};
+  const dlApi={async save({filename,data}){
+    const ext=(filename.split('.').pop()||'').toLowerCase();
+    const blob=data instanceof Blob?data:new Blob([data],{type:mime[ext]||'application/octet-stream'});
+    try{
+      const file=new File([blob],filename,{type:blob.type});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:filename});return;
+      }
+    }catch(e){
+      if(e&&e.name==='AbortError'){const x=new Error('declined');x.code='declined';throw x}
+    }
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }};
+  window.claude={use:async name=>({db:dbApi,user:userApi,downloads:dlApi}[name]||null)};
+  if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',()=>{
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+      if(navigator.onLine){setTimeout(()=>{try{window.__app&&0;}catch(e){}},0)}
+    });
+  }
+})();
+</script>
+<script>
+(function(){
+'use strict';
+
+/* ================= utilidades ================= */
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const pad=n=>String(n).padStart(2,'0');
+const toISO=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const ymOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const parseISO=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmtBR=(iso,y)=>{const [a,m,d]=iso.split('-');return d+'/'+m+(y?'/'+a:'')};
+const money=n=>(Math.round(n*100)/100).toFixed(2).replace('.',',');
+const rid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const esc=s=>String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const $=(s,r)=>(r||document).querySelector(s);
+/* replaceChildren aceita listas aninhadas e ignora null/false */
+const _replaceChildren=Element.prototype.replaceChildren;
+Element.prototype.replaceChildren=function(...kids){
+  return _replaceChildren.apply(this,kids.flat(Infinity).filter(k=>k!=null&&k!==false));
+};
+
+function h(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  let val;
+  if(attrs)for(const [k,v] of Object.entries(attrs)){
+    if(v==null||v===false)continue;
+    if(k==='class')e.className=v;
+    else if(k==='text')e.textContent=v;
+    else if(k==='value')val=v;
+    else if(k==='checked')e.checked=!!v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v===true?'':v);
+  }
+  for(const kid of kids.flat(Infinity)){
+    if(kid==null||kid===false)continue;
+    e.append(kid.nodeType?kid:document.createTextNode(String(kid)));
+  }
+  if(val!==undefined)e.value=val;
+  return e;
+}
+
+let toastTimer;
+function toast(msg){
+  const t=$('#toast');t.textContent=msg;t.hidden=false;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true},4500);
+}
+function armConfirm(btn,label,fn){
+  const orig=btn.textContent;let armed=false,tm;
+  btn.addEventListener('click',()=>{
+    if(!armed){armed=true;btn.textContent=label;btn.classList.add('armed');tm=setTimeout(()=>{armed=false;btn.textContent=orig;btn.classList.remove('armed')},4000);return}
+    clearTimeout(tm);fn();
+  });
+}
+
+/* ================= estado ================= */
+const DEFAULT_CFG={
+  nome:'Adauto Murilo Theophilo Carvalho',crp:'06/220347',
+  convenios:[
+    {nome:'São Miguel Saúde',valor:12.5,rotulo:'São Miguel Saúde'},
+    {nome:'Central Nacional',valor:12,rotulo:'CNU'},
+    {nome:'Central Nacional Unimed',valor:12,rotulo:'CNU'},
+    {nome:'FESP',valor:12,rotulo:'FESP'},
+    {nome:'Seguros Unimed',valor:12,rotulo:'Seguros'}
+  ]
+};
+const state={
+  cfg:clone(DEFAULT_CFG),patients:{},selected:null,view:'pacientes',
+  month:ymOf(new Date()),search:'',newestFirst:true,includeHeader:true,
+  renaming:false,altaForm:false,editingEntry:null,loaded:false,confirmed:false
+};
+const refs={};
+let sampleFn=null,dlApi=null;
+
+function normCfg(c){
+  const o=Object.assign({nome:'',crp:'',convenios:[]},c||{});
+  o.convenios=(Array.isArray(o.convenios)?o.convenios:[]).map(x=>({nome:String(x.nome||''),valor:Number(x.valor)||0,rotulo:String(x.rotulo||x.nome||'')}));
+  return o;
+}
+
+/* ================= armazenamento ================= */
+const store={mode:'memory',col:null,mem:{},chain:Promise.resolve(),pending:0};
+function setSaveState(){
+  const s=$('#saveState');
+  if(!state.loaded){s.textContent='Carregando';s.className='pill';return}
+  if(store.mode==='memory'){s.textContent='Modo temporário: nada é salvo';s.className='pill warn';return}
+  s.className='pill';
+  s.textContent=store.pending>0?'Salvando':(state.confirmed?'Salvo':'Sincronizando');
+}
+function enqueue(fn){
+  store.pending++;setSaveState();
+  store.chain=store.chain.then(fn).catch(e=>{toast('Não foi possível salvar ('+((e&&e.code)||'erro')+'). Tente de novo.')}).then(()=>{store.pending--;setSaveState()});
+  return store.chain;
+}
+function persist(id,data){
+  if(store.mode==='memory'){store.mem[id]=clone(data);return Promise.resolve()}
+  return enqueue(()=>store.col.doc(id).set(data));
+}
+function unpersist(id){
+  if(store.mode==='memory'){delete store.mem[id];return Promise.resolve()}
+  return enqueue(()=>store.col.doc(id).delete());
+}
+function commitPatient(p){
+  const {id,...rest}=p;
+  state.patients[id]=p;
+  persist(id,clone(rest));
+  refresh();
+}
+function commitCfg(cfg){
+  state.cfg=normCfg(cfg);
+  persist('config',clone(state.cfg));
+  refresh();
+}
+function applySnapshot(docs,meta){
+  let cfg=null;const patients={};
+  docs.forEach(d=>{
+    const data=d.data();if(!data)return;
+    if(d.id==='config')cfg=data;
+    else if(d.id.slice(0,2)==='p_'){const c=clone(data);c.id=d.id;c.entries=Array.isArray(c.entries)?c.entries:[];patients[d.id]=c}
+  });
+  if(cfg)state.cfg=normCfg(clone(cfg));
+  state.patients=patients;
+  if(state.selected&&!patients[state.selected])state.selected=null;
+  state.loaded=true;
+  if(meta&&!meta.fromCache)state.confirmed=true;
+  setSaveState();
+  refresh();
+}
+async function initStore(){
+  let db=null,user=null;
+  try{
+    if(window.claude&&window.claude.use){
+      [db,user,sampleFn,dlApi]=await Promise.all([
+        claude.use('db'),claude.use('user'),claude.use('sample'),claude.use('downloads')
+      ]);
+    }
+  }catch(e){}
+  let uid=null;
+  try{uid=user?await user.id():null}catch(e){}
+  if(db&&uid){
+    store.mode='db';store.col=db.collection('data/users/'+uid);
+    const slow=setTimeout(()=>{if(!state.confirmed)$('#banner').replaceChildren(h('div',{class:'banner'},'Ainda não consegui alcançar o armazenamento. O que aparece pode estar desatualizado.'))},10000);
+    store.col.onSnapshot(snap=>{
+      if(state.confirmed||!snap.metadata.fromCache){clearTimeout(slow);$('#banner').replaceChildren()}
+      applySnapshot(snap.docs,snap.metadata);
+    },err=>{
+      clearTimeout(slow);
+      $('#banner').replaceChildren(h('div',{class:'banner'},'O armazenamento ficou indisponível ('+((err&&err.code)||'erro')+'). Recarregue a página antes de continuar.'));
+    });
+  }else{
+    store.mode='memory';
+    $('#banner').replaceChildren(h('div',{class:'banner'},'O armazenamento do aparelho não está disponível neste navegador. Tudo o que você fizer aqui some ao fechar a página. Abra o app pelo ícone instalado ou em outro navegador.'));
+    state.loaded=true;setSaveState();refresh();
+  }
+}
+
+/* ================= correção rápida (sem IA) ================= */
+const WORDS={pq:'porque',pqe:'porque',vc:'você',vcs:'vocês',voce:'você',voces:'vocês','cê':'você',
+  tb:'também',tbm:'também',tmb:'também',tambem:'também',q:'que',n:'não','ñ':'não',nao:'não',naum:'não',
+  nd:'nada',td:'tudo',tds:'todos',msm:'mesmo',hj:'hoje',mt:'muito',mto:'muito',mta:'muita',mtos:'muitos',mtas:'muitas',
+  pra:'para',pro:'para o',pras:'para as',pros:'para os','tá':'está',ta:'está','tô':'estou',to:'estou',tamo:'estamos',
+  tava:'estava',tavam:'estavam',ctz:'certeza',cmg:'comigo',ctg:'contigo',dps:'depois',qdo:'quando',qnd:'quando',qndo:'quando',
+  vdd:'verdade',fds:'final de semana','né':'não é',ja:'já',entao:'então',familia:'família',mae:'mãe',irma:'irmã',irmao:'irmão',
+  medico:'médico',psicologo:'psicólogo',remedio:'remédio',historico:'histórico',ultimo:'último',proximo:'próximo',
+  dificil:'difícil',facil:'fácil',possivel:'possível',impossivel:'impossível',alem:'além',tres:'três',sao:'são',
+  obg:'obrigado',oq:'o que',qto:'quanto',qta:'quanta',sdd:'saudade',cmo:'como',pessoal:'pessoal'};
+const LAUGH=/^(k{3,}|(?:ha){2,}h?|(?:he){2,}h?|rs+)$/i;
+function matchCase(w,rep){return (w[0]!==w[0].toLowerCase()&&w[0]===w[0].toUpperCase())?rep[0].toUpperCase()+rep.slice(1):rep}
+function quickFix(input,names){
+  let changes=0;
+  let t=String(input).replace(/\r\n?/g,'\n');
+  t=t.replace(/[\p{L}\p{M}]+/gu,w=>{
+    if(w.length>1&&w===w.toUpperCase())return w;
+    const k=w.toLowerCase();
+    if(LAUGH.test(k)){changes++;return ''}
+    if(Object.prototype.hasOwnProperty.call(WORDS,k)&&WORDS[k]!==k){changes++;return matchCase(w,WORDS[k])}
+    if(k.length>5&&k.endsWith('cao')){changes++;return w.slice(0,-3)+(w.endsWith('CAO')?'ÇÃO':'ção')}
+    if(k.length>6&&k.endsWith('coes')){changes++;return w.slice(0,-4)+'ções'}
+    return w;
+  });
+  t=t.replace(/[ \t]+([,.;:!?])/g,'$1')
+     .replace(/([,;:])(?=[^\s\d])/g,'$1 ')
+     .replace(/([.!?])(?=[A-ZÀ-Ú])/g,'$1 ')
+     .replace(/([!?])\1+/g,'$1').replace(/\.{4,}/g,'...').replace(/,{2,}/g,',')
+     .replace(/[ \t]{2,}/g,' ')
+     .split('\n').map(l=>l.trim()).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  (names||[]).filter(n=>n&&n.length>=3).forEach(n=>{
+    t=t.replace(new RegExp('(?<![\\p{L}])'+esc(n)+'(?![\\p{L}])','giu'),m=>{if(m!==n)changes++;return n});
+  });
+  t=t.replace(/(^|[.!?]\s+|\n\s*)(\p{Ll})/gu,(m,a,b)=>a+b.toUpperCase());
+  t=t.split('\n').map(l=>l&&!/[.!?…:;"”)]$/.test(l)?l+'.':l).join('\n');
+  if(t!==String(input).trim()&&changes===0)changes=1;
+  return {text:t,changes};
+}
+function patientNames(p){
+  const parts=String(p&&p.name||'').split(/\s+/).filter(x=>x.length>=3);
+  return parts.map(x=>x[0].toUpperCase()+x.slice(1));
+}
+
+/* ================= melhoria com Claude ================= */
+function buildPrompt(draft,p){
+  const first=String(p&&p.name||'').split(/\s+/)[0]||'o paciente';
+  return [
+    'Você é um assistente de redação para um psicólogo clínico brasileiro. Reescreva a anotação de prontuário abaixo.',
+    '',
+    'Regras:',
+    '- Português do Brasil, norma culta, linguagem técnica e objetiva, sem gírias, abreviações de internet ou emojis.',
+    '- Descreva apenas o que está no rascunho. Não invente fatos e não acrescente interpretações, hipóteses diagnósticas, avaliações ou condutas que o psicólogo não escreveu.',
+    '- Preserve todas as informações: nomes, datas, números, medicamentos, locais e as falas do paciente entre aspas (corrija só a ortografia dentro das aspas).',
+    '- Estilo de prontuário: terceira pessoa, verbos no presente, frases curtas, sem listas nem rótulos, em um ou mais parágrafos curtos. Pode começar pelo nome do paciente ou por um verbo (por exemplo: "Relata...", "Conta sobre...").',
+    '- Se o rascunho já estiver adequado, corrija apenas ortografia e pontuação.',
+    '- Responda somente com o texto final, sem comentários, sem aspas ao redor e sem markdown.',
+    '',
+    'Primeiro nome do paciente: '+first,
+    '',
+    'Rascunho:',
+    '<<<',draft,'>>>'
+  ].join('\n');
+}
+function cleanModel(t){
+  return String(t||'').replace(/^```[a-z]*\n?/i,'').replace(/\n?```$/,'').replace(/^<<<\s*|\s*>>>$/g,'').trim().replace(/^["“](.*)["”]$/s,'$1').trim();
+}
+function sampleErrorCopy(e){
+  switch(e&&e.code){
+    case 'not_granted':return 'Você não permitiu o uso do Claude neste app. Use a correção rápida.';
+    case 'rate_limited':return 'Limite de uso do Claude atingido. Tente mais tarde ou use a correção rápida.';
+    case 'refused':return 'O Claude não conseguiu processar este texto. Use a correção rápida ou reescreva o rascunho.';
+    case 'sampling_disabled':return 'O Claude não está disponível nesta conta. Use a correção rápida.';
+    default:return 'Não foi possível usar o Claude agora. Use a correção rápida.';
+  }
+}
+
+/* ================= editor de entrada ================= */
+function buildEditor({prefix,entry,patient,onSave,onCancel}){
+  let ctl=null,claudeOK=!!sampleFn;
+  const id=n=>prefix+'-'+n;
+  const date=h('input',{type:'date',id:id('date'),value:entry?entry.date:toISO(new Date())});
+  const kind=h('select',{id:id('kind')},
+    [['atendimento','Atendimento'],['falta','Falta'],['encerramento','Encerramento']].map(([v,t])=>h('option',{value:v},t)));
+  kind.value=entry?entry.kind:'atendimento';
+  const draft=h('textarea',{id:id('draft'),rows:5,lang:'pt-BR',spellcheck:'true',
+    placeholder:'Escreva do seu jeito, com abreviações e erros. Ex.: "pq vc nao veio, ele ta mto ansioso c a situacao financeira"'});
+  draft.value=entry&&entry.kind!=='falta'?entry.text:'';
+  const out=h('textarea',{id:id('out'),rows:6,lang:'pt-BR',spellcheck:'true',class:'doc'});
+  const meta=h('span',{class:'hint'});
+  const discard=h('button',{class:'btn ghost sm',type:'button',onclick:()=>{outBox.hidden=true;out.value='';status.textContent='';draft.focus()}},'Descartar esta versão');
+  const outBox=h('div',{class:'outbox',hidden:true},
+    h('label',{for:id('out'),style:'color:var(--ink)'},'Versão para o prontuário (você pode editar)'),out,
+    h('div',{class:'row',style:'justify-content:space-between'},meta,discard));
+  const status=h('span',{class:'hint',role:'status'});
+  const bImprove=h('button',{class:'btn primary',type:'button',onclick:()=>improve(claudeOK?'claude':'local')},claudeOK?'Melhorar texto':'Melhorar texto');
+  const bQuick=h('button',{class:'btn',type:'button',onclick:()=>improve('local')},'Correção rápida');
+  const bStop=h('button',{class:'btn',type:'button',hidden:true,onclick:()=>{if(ctl)ctl.abort()}},'Parar');
+  const improveRow=h('div',{class:'row'},bImprove,bQuick,bStop,status);
+  const draftBox=h('div',{class:'field'},h('label',{for:id('draft')},'Rascunho'),draft);
+  const faltaNote=h('p',{class:'hint',hidden:true},'Será registrada como "Falta." e não entra na planilha do mês.');
+  const bSave=h('button',{class:'btn primary',type:'button',onclick:save},entry?'Salvar alterações':'Salvar entrada');
+  const bCancel=onCancel?h('button',{class:'btn',type:'button',onclick:onCancel},'Cancelar'):null;
+  const wrap=h('div',{class:'stack',style:'gap:12px'},
+    h('div',{class:'row',style:'align-items:flex-end'},
+      h('div',{class:'field f-date'},h('label',{for:id('date')},'Data'),date),
+      h('div',{class:'field f-kind'},h('label',{for:id('kind')},'Tipo'),kind)),
+    draftBox,faltaNote,improveRow,outBox,
+    h('div',{class:'row'},bSave,bCancel));
+  function sync(){
+    const k=kind.value;
+    draftBox.hidden=k==='falta';improveRow.hidden=k==='falta';faltaNote.hidden=k!=='falta';
+    if(k==='falta')outBox.hidden=true;
+    draft.placeholder=k==='encerramento'?'Opcional. Ex.: "encerrado por faltas" (se vazio, registra "Encerrado.")':draft.placeholder;
+  }
+  kind.addEventListener('change',sync);sync();
+  function showOut(text,note){out.value=text;outBox.hidden=false;meta.textContent=note||''}
+  async function improve(mode){
+    const text=draft.value.trim();
+    if(!text){status.textContent='Escreva o rascunho primeiro.';draft.focus();return}
+    status.textContent='';
+    if(mode==='local'||!sampleFn||!claudeOK){
+      const r=quickFix(text,patientNames(patient));
+      showOut(r.text,r.changes?r.changes+' correção(ões) automática(s), sem IA. Revise antes de salvar.':'Nada a corrigir automaticamente. Revise antes de salvar.');
+      return;
+    }
+    ctl=new AbortController();bImprove.disabled=bQuick.disabled=true;bStop.hidden=false;status.textContent='Pensando';
+    try{
+      const res=await sampleFn(buildPrompt(text,patient),{signal:ctl.signal,cache:false,
+        onText:({text:t})=>{status.textContent='';showOut(cleanModel(t),'Escrevendo')}});
+      showOut(cleanModel(res.text),'Versão sugerida pelo Claude'+(res.truncated?' (texto cortado, confira)':'')+'. Revise antes de salvar.');
+      status.textContent='';
+    }catch(e){
+      if(e&&e.code==='cancelled'){status.textContent='Interrompido.';if(!out.value)outBox.hidden=true}
+      else{
+        status.textContent=sampleErrorCopy(e);
+        if(e&&(e.code==='not_granted'||e.code==='sampling_disabled')){claudeOK=false}
+        if(!out.value||(e&&e.code==='refused'))outBox.hidden=true;
+      }
+    }finally{ctl=null;bImprove.disabled=bQuick.disabled=false;bStop.hidden=true}
+  }
+  function collect(){
+    const k=kind.value;
+    let t=k==='falta'?'Falta.':(outBox.hidden?draft.value:out.value).trim();
+    if(k==='encerramento'&&!t)t='Encerrado.';
+    return {date:date.value,kind:k,text:t};
+  }
+  let warned=false;
+  draft.addEventListener('input',()=>{warned=false});
+  function save(){
+    if(!date.value){status.textContent='Informe a data.';date.focus();return}
+    if(!warned&&outBox.hidden&&kind.value!=='falta'&&draft.value.trim()&&quickFix(draft.value,patientNames(patient)).changes>0){
+      warned=true;
+      status.textContent='Este texto ainda tem abreviações ou erros. Clique em Melhorar texto, ou em Salvar de novo para guardar como está.';
+      return;
+    }
+    const data=collect();
+    onSave(data);
+    if(!entry){draft.value='';out.value='';outBox.hidden=true;date.value=toISO(new Date());status.textContent='Entrada salva.'}
+  }
+  return wrap;
+}
+
+/* ================= lógica de dados ================= */
+function atendimentos(p){return (p.entries||[]).filter(e=>e.kind==='atendimento')}
+function sortedEntries(p,asc){
+  const a=(p.entries||[]).slice().sort((x,y)=>x.date.localeCompare(y.date)||(x.ts||0)-(y.ts||0));
+  return asc?a:a.reverse();
+}
+function addPatient(name,conv){
+  name=name.replace(/\s+/g,' ').trim();if(!name)return null;
+  if(name===name.toLowerCase())name=name.split(' ').map(w=>/^(de|da|do|das|dos|e)$/.test(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+  const ex=Object.values(state.patients).find(p=>norm(p.name)===norm(name));
+  if(ex){toast('Este paciente já está cadastrado.');return ex.id}
+  const p={id:rid('p_'),name,convenio:conv||'',status:'ativo',altaEm:'',criadoEm:Date.now(),entries:[]};
+  commitPatient(p);return p.id;
+}
+function addEntry(p,data){
+  const q=clone(p);q.entries.push({id:rid('e_'),ts:Date.now(),date:data.date,kind:data.kind,text:data.text});
+  commitPatient(q);
+}
+function updateEntry(p,eid,data){
+  const q=clone(p);const e=q.entries.find(x=>x.id===eid);if(!e)return;
+  Object.assign(e,data);delete e.imported;commitPatient(q);
+}
+function deleteEntry(p,eid){const q=clone(p);q.entries=q.entries.filter(x=>x.id!==eid);commitPatient(q)}
+
+function monthModel(ym){
+  const conv={};state.cfg.convenios.forEach(c=>{conv[c.nome]=c});
+  const rows=[];
+  Object.values(state.patients).forEach(p=>(p.entries||[]).forEach(e=>{
+    if(e.kind==='atendimento'&&e.date&&e.date.slice(0,7)===ym)
+      rows.push({date:e.date,ts:e.ts||0,name:p.name,conv:p.convenio||'',pid:p.id,eid:e.id});
+  }));
+  rows.sort((a,b)=>a.date.localeCompare(b.date)||a.ts-b.ts||a.name.localeCompare(b.name,'pt'));
+  const byRate=new Map();
+  state.cfg.convenios.forEach(c=>{
+    const k=String(c.valor);
+    if(!byRate.has(k))byRate.set(k,{rate:c.valor,labels:[],n:0});
+    const g=byRate.get(k);const lb=c.rotulo||c.nome;if(!g.labels.includes(lb))g.labels.push(lb);
+  });
+  let blank=0;
+  rows.forEach(r=>{const c=conv[r.conv];if(c)byRate.get(String(c.valor)).n++;else blank++});
+  const groups=[...byRate.values()].filter(g=>g.n>0);
+  const total=groups.reduce((s,g)=>s+g.n*g.rate,0);
+  const pl=n=>n+' atendimento'+(n===1?'':'s');
+  const lines=groups.map(g=>g.labels.join(', ')+'(R$'+money(g.rate)+'): '+pl(g.n));
+  if(blank)lines.push('Convênio em branco: '+pl(blank)+' (não contabilizados)');
+  lines.push('Total: R$'+money(total));
+  return {rows,groups,blank,total,lines};
+}
+function diaLabel(iso){const d=parseISO(iso);return DIAS[d.getDay()]+' '+pad(d.getDate())+'/'+pad(d.getMonth()+1)}
+function monthName(ym){return MESES[Number(ym.split('-')[1])-1]}
+
+/* ================= importações ================= */
+function parseRecord(text,startYear){
+  const re=/(?:^|\s)(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s*[-–—:]\s*/g;
+  const marks=[];let m;
+  while((m=re.exec(text))){
+    const d=+m[1],mo=+m[2];if(d<1||d>31||mo<1||mo>12)continue;
+    marks.push({d,mo,y:m[3]?(m[3].length===2?2000+Number(m[3]):Number(m[3])):null,start:m.index,end:re.lastIndex});
+  }
+  const out=[];let y=startYear,prev=0;
+  marks.forEach((mk,i)=>{
+    const body=text.slice(mk.end,i+1<marks.length?marks[i+1].start:text.length).trim();
+    if(mk.y)y=mk.y;else if(prev&&mk.mo<prev)y++;
+    prev=mk.mo;
+    const kind=/^falta\.?$/i.test(body)?'falta':(/^encerrad/i.test(body)?'encerramento':'atendimento');
+    out.push({date:y+'-'+pad(mk.mo)+'-'+pad(mk.d),kind,text:kind==='falta'?'Falta.':body});
+  });
+  return out;
+}
+function importRecord(p,text,year){
+  const items=parseRecord(text,year);
+  if(!items.length){toast('Não encontrei datas no formato "12/08 - texto".');return}
+  const q=clone(p);const base=Date.now();
+  items.forEach((it,i)=>q.entries.push({id:rid('e_'),ts:base+i,date:it.date,kind:it.kind,text:it.text}));
+  commitPatient(q);toast(items.length+' entradas importadas.');
+}
+async function importXlsx(file,year){
+  const ExcelJS=await lib('excel');
+  const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());
+  const ws=wb.worksheets[0];if(!ws)throw new Error('A planilha está vazia.');
+  const cell=(r,c)=>{
+    const v=ws.getCell(r,c).value;if(v==null)return '';
+    if(typeof v==='object'){if(v.richText)return v.richText.map(x=>x.text).join('');if(v.text)return String(v.text);if(v.result!=null)return String(v.result);return ''}
+    return String(v);
+  };
+  const cfg=clone(state.cfg);let cfgChanged=false;
+  const tm=cell(1,1).trim().match(/^(.*?)\s+CRP\s*(.*)$/i);
+  if(tm&&!cfg.nome){cfg.nome=tm[1].trim();cfg.crp=tm[2].trim();cfgChanged=true}
+  const byName=new Map(Object.values(state.patients).map(p=>[norm(p.name),clone(p)]));
+  const touched=new Set();let novos=0,entradas=0,novosConv=0;const base=Date.now();let seq=0;
+  for(let r=5;r<=ws.rowCount;r++){
+    const dm=cell(r,1).match(/(\d{1,2})\/(\d{1,2})/);const nome=cell(r,2).replace(/\s+/g,' ').trim();const conv=cell(r,3).trim();
+    if(!dm||!nome)continue;
+    const mo=+dm[2],d=+dm[1];if(mo<1||mo>12||d<1||d>31)continue;
+    const iso=year+'-'+pad(mo)+'-'+pad(d);
+    let p=byName.get(norm(nome));
+    if(!p){p={id:rid('p_'),name:nome,convenio:'',status:'ativo',altaEm:'',criadoEm:Date.now(),entries:[]};byName.set(norm(nome),p);novos++}
+    if(conv&&!p.convenio){p.convenio=conv;touched.add(p.id)}
+    if(conv&&!cfg.convenios.some(c=>c.nome===conv)){cfg.convenios.push({nome:conv,valor:0,rotulo:conv});cfgChanged=true;novosConv++}
+    if(!p.entries.some(e=>e.kind==='atendimento'&&e.date===iso)){
+      p.entries.push({id:rid('e_'),ts:base+(seq++),date:iso,kind:'atendimento',text:'',imported:true});entradas++;
+    }
+    touched.add(p.id);
+  }
+  for(const p of byName.values()){if(touched.has(p.id)){const {id,...rest}=p;state.patients[id]=p;await persist(id,clone(rest))}}
+  if(cfgChanged){state.cfg=normCfg(cfg);await persist('config',clone(state.cfg))}
+  refresh();
+  return {novos,entradas,novosConv};
+}
+
+/* ================= exportações ================= */
+const libs={};
+const LIB_URL={
+  excel:['https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js','ExcelJS'],
+  zip:['jszip.min.js','JSZip'],
+  pdf:['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','jspdf']
+};
+function lib(name){
+  const [url,g]=LIB_URL[name];
+  if(window[g])return Promise.resolve(window[g]);
+  if(!libs[name])libs[name]=new Promise((res,rej)=>{
+    const s=document.createElement('script');s.src=url;
+    s.onload=()=>window[g]?res(window[g]):rej(new Error('lib'));
+    s.onerror=()=>{delete libs[name];rej(new Error('lib'))};
+    document.head.append(s);
+  });
+  return libs[name];
+}
+function safeName(s){return String(s).replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim()||'arquivo'}
+async function saveFile(filename,data){
+  if(!dlApi){toast('Baixar arquivos não está disponível nesta visualização.');return}
+  try{await dlApi.save({filename,data});toast('Arquivo salvo.')}
+  catch(e){if(e&&e.code==='declined')return;toast('Não foi possível baixar o arquivo ('+((e&&e.code)||'erro')+').')}
+}
+function crpText(){const c=String(state.cfg.crp||'').trim();return c?(/^crp/i.test(c)?c:'CRP '+c):''}
+function recordLines(p){
+  const es=sortedEntries(p,true);
+  const years=new Set(es.map(e=>e.date.slice(0,4)));
+  return es.map(e=>fmtBR(e.date,years.size>1)+' - '+(e.text||'(sem anotação registrada)'));
+}
+function headerLines(p){
+  const who=[state.cfg.nome,crpText()].filter(Boolean).join(' - ');
+  return {title:'Prontuário - '+p.name,sub:who};
+}
+async function buildXlsx(ym){
+  const ExcelJS=await lib('excel');
+  const m=monthModel(ym);const mn=monthName(ym);
+  const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet(mn);
+  ws.getColumn(1).width=18;ws.getColumn(2).width=26;ws.getColumn(3).width=26;
+  ws.mergeCells('A1:C1');ws.mergeCells('A2:C2');
+  const a1=ws.getCell('A1');a1.value=[state.cfg.nome,crpText()].filter(Boolean).join(' ');
+  a1.font={name:'Arial',size:14,bold:true};a1.alignment={horizontal:'center'};
+  const a2=ws.getCell('A2');a2.value='Atendimentos — '+mn;
+  a2.font={name:'Arial',size:12,bold:true};a2.alignment={horizontal:'center'};
+  ['Dia','Nome do Paciente','Convênio do Paciente'].forEach((t,i)=>{
+    const c=ws.getCell(4,i+1);c.value=t;c.font={name:'Calibri',size:11,bold:true};
+    c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFD9EAF7'}};c.alignment={horizontal:'center'};
+  });
+  let r=5;
+  m.rows.forEach(x=>{
+    [diaLabel(x.date),x.name,x.conv].forEach((v,i)=>{const c=ws.getCell(r,i+1);c.value=v;c.font={name:'Calibri',size:11}});
+    r++;
+  });
+  m.lines.forEach(l=>{const c=ws.getCell(r,1);c.value=l;c.font={name:'Calibri',size:11};r++});
+  return wb.xlsx.writeBuffer();
+}
+const xe=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function wRun(t,o){
+  o=o||{};
+  let x='<w:r><w:rPr>'+(o.b?'<w:b/>':'')+(o.color?'<w:color w:val="'+o.color+'"/>':'')+(o.sz?'<w:sz w:val="'+o.sz+'"/><w:szCs w:val="'+o.sz+'"/>':'')+'</w:rPr>';
+  String(t).split('\n').forEach((s,i)=>{if(i)x+='<w:br/>';x+='<w:t xml:space="preserve">'+xe(s)+'</w:t>'});
+  return x+'</w:r>';
+}
+function wPara(runs,after){return '<w:p><w:pPr><w:spacing w:after="'+(after==null?200:after)+'"/></w:pPr>'+runs+'</w:p>'}
+function docxParts(p,withHeader){
+  let body='';
+  if(withHeader){
+    const hd=headerLines(p);
+    body+=wPara(wRun(hd.title,{b:true,sz:30}),60);
+    if(hd.sub)body+=wPara(wRun(hd.sub,{sz:20,color:'555555'}),360);
+  }
+  recordLines(p).forEach(l=>{body+=wPara(wRun(l))});
+  const ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const head='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return {
+    '[Content_Types].xml':head+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>',
+    '_rels/.rels':head+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+    'word/_rels/document.xml.rels':head+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+    'word/styles.xml':head+'<w:styles '+ns+'><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="pt-BR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="200" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>',
+    'word/document.xml':head+'<w:document '+ns+'><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>'
+  };
+}
+async function buildDocx(p,withHeader){
+  const JSZip=await lib('zip');const z=new JSZip();
+  const parts=docxParts(p,withHeader);
+  Object.keys(parts).forEach(k=>z.file(k,parts[k]));
+  return z.generateAsync({type:'arraybuffer',compression:'DEFLATE'});
+}
+function pdfSafe(s){
+  return String(s).replace(/[“”„]/g,'"').replace(/[‘’]/g,"'").replace(/[–—]/g,'-').replace(/…/g,'...').replace(/ /g,' ').replace(/[^\u0009\u000A -ÿ]/g,'?');
+}
+async function buildPdf(p,withHeader){
+  const jspdf=await lib('pdf');const doc=new jspdf.jsPDF({unit:'pt',format:'a4'});
+  const M=64,W=595.28-2*M,PH=841.89,LH=15;let y=M;
+  const line=(txt,size,bold,gray)=>{
+    doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor(gray?90:0);
+    doc.splitTextToSize(pdfSafe(txt),W).forEach(l=>{
+      if(y>PH-M){doc.addPage();y=M}
+      doc.text(l,M,y);y+=size===11?LH:size+5;
+    });
+  };
+  if(withHeader){
+    const hd=headerLines(p);line(hd.title,15,true);y+=2;if(hd.sub)line(hd.sub,10,false,true);y+=14;
+  }
+  recordLines(p).forEach(l=>{line(l,11,false);y+=9});
+  return doc.output('arraybuffer');
+}
+async function exportRecord(p,kind){
+  try{
+    const data=kind==='docx'?await buildDocx(p,state.includeHeader):await buildPdf(p,state.includeHeader);
+    await saveFile(safeName('Prontuario '+p.name)+'.'+kind,data);
+  }catch(e){toast('Não foi possível gerar o arquivo. Se for a primeira vez, abra o app uma vez com internet para ele baixar os recursos de exportação.')}
+}
+
+/* ================= telas ================= */
+function refresh(){
+  $('#who').textContent=[state.cfg.nome,crpText()].filter(Boolean).join(' | ');
+  fillConvSelect($('#addConv'),'');
+  renderList();
+  if(state.view==='pacientes'){
+    if(!refs.pid||refs.pid!==state.selected)buildPatientPane();
+    else{updateHeader();updateTimeline()}
+  }
+  if(state.view==='planilha')renderMonth();
+}
+function fillConvSelect(sel,val,extra){
+  const cur=val!==undefined?val:sel.value;
+  const names=state.cfg.convenios.map(c=>c.nome);
+  sel.replaceChildren(h('option',{value:''},'Em branco'),
+    names.map(n=>h('option',{value:n},n)),
+    cur&&!names.includes(cur)?h('option',{value:cur},cur+' (não cadastrado)'):null);
+  sel.value=cur;
+}
+function select(id){
+  state.selected=id;state.renaming=false;state.altaForm=false;state.editingEntry=null;
+  $('#view-pacientes').classList.toggle('has-sel',!!id);
+  refs.pid=undefined;refresh();
+  if(id)window.scrollTo({top:0});
+}
+function renderList(){
+  const q=norm(state.search);
+  const all=Object.values(state.patients).filter(p=>!q||norm(p.name).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'pt'));
+  const item=p=>{
+    const at=atendimentos(p);const last=at.map(e=>e.date).sort().pop();
+    return h('button',{class:'pitem',type:'button','aria-current':p.id===state.selected?'true':null,onclick:()=>select(p.id)},
+      h('b',null,p.name),
+      h('span',null,at.length+' atendimento'+(at.length===1?'':'s')+(last?' · último '+fmtBR(last):'')+(p.convenio?' · '+p.convenio:'')));
+  };
+  const ativos=all.filter(p=>p.status!=='alta'),altas=all.filter(p=>p.status==='alta');
+  const host=$('#plist');
+  if(!all.length){
+    host.replaceChildren(h('p',{class:'hint'},q?'Nenhum paciente com esse nome.':'Nenhum paciente ainda. Digite um nome acima e clique em Adicionar paciente.'));
+    return;
+  }
+  host.replaceChildren(
+    ativos.length?h('div',{class:'pgroup'},'Em atendimento ('+ativos.length+')'):null,ativos.map(item),
+    altas.length?h('div',{class:'pgroup'},'Com alta ('+altas.length+')'):null,altas.map(item));
+}
+function emptyPane(){
+  return h('div',{class:'card empty'},
+    h('h2',null,'Nenhum paciente selecionado'),
+    h('p',{class:'muted',style:'margin:6px 0 0'},'Como funciona:'),
+    h('ol',null,
+      h('li',null,'Adicione o paciente pelo nome.'),
+      h('li',null,'Escreva a entrada do dia do seu jeito e clique em Melhorar texto.'),
+      h('li',null,'Salve. Se for um atendimento, ele entra sozinho na planilha do mês.'),
+      h('li',null,'Na alta, baixe o prontuário em Word ou PDF.')));
+}
+function buildPatientPane(){
+  const pane=$('#patientPane');const p=state.patients[state.selected];
+  refs.pid=state.selected;
+  $('#view-pacientes').classList.toggle('has-sel',!!p);
+  if(!p){pane.replaceChildren(emptyPane());return}
+  refs.head=h('section',{class:'card phead'});
+  refs.tl=h('section',{class:'card'});
+  const editor=buildEditor({prefix:'ne',patient:p,onSave:data=>addEntry(state.patients[state.selected],data)});
+  const imp=buildImport(p);
+  pane.replaceChildren(
+    h('button',{class:'btn ghost back',type:'button',onclick:()=>select(null)},'← Pacientes'),
+    refs.head,
+    h('section',{class:'card'},h('h3',{style:'margin-bottom:12px'},'Nova entrada'),editor),
+    refs.tl,imp);
+  updateHeader();updateTimeline();
+}
+function buildImport(p){
+  const yr=new Date().getFullYear();
+  const ta=h('textarea',{id:'impText',rows:6,placeholder:'Cole aqui o prontuário antigo, com as entradas no formato:\n12/08 - texto da entrada\n19/08 - texto da entrada\n09/09 - Falta'});
+  const year=h('input',{id:'impYear',type:'number',value:yr,min:2000,max:2100});
+  return h('details',{class:'card'},
+    h('summary',null,'Importar prontuário antigo (colar texto)'),
+    h('div',{class:'stack',style:'gap:10px'},
+      h('p',{class:'note',style:'margin:0'},'Cada entrada deve começar com a data (dia/mês) e um hífen. O ano muda sozinho quando o mês volta para janeiro.'),
+      h('div',{class:'field'},h('label',{for:'impText'},'Texto'),ta),
+      h('div',{class:'row',style:'align-items:flex-end'},
+        h('div',{class:'field',style:'flex:0 0 140px'},h('label',{for:'impYear'},'Ano da primeira entrada'),year),
+        h('button',{class:'btn',type:'button',onclick:()=>{const cur=state.patients[state.selected];if(!cur)return;importRecord(cur,ta.value,Number(year.value)||yr);ta.value=''}},'Importar entradas'))));
+}
+function updateHeader(){
+  const p=state.patients[state.selected];if(!p||!refs.head)return;
+  if(state.renaming)return;
+  const at=atendimentos(p).length,fa=p.entries.filter(e=>e.kind==='falta').length;
+  const conv=h('select',{id:'pConv'});fillConvSelect(conv,p.convenio||'');
+  conv.addEventListener('change',()=>{const q=clone(state.patients[state.selected]);q.convenio=conv.value;commitPatient(q)});
+  const hdr=h('input',{type:'checkbox',id:'incHdr',checked:state.includeHeader,style:'width:auto',onchange:e=>{state.includeHeader=e.target.checked}});
+  const bRen=h('button',{class:'btn ghost sm',type:'button',onclick:()=>{state.renaming=true;renameMode(p)}},'Renomear');
+  const bDel=h('button',{class:'btn ghost sm danger',type:'button'},'Excluir paciente');
+  armConfirm(bDel,'Confirmar exclusão',()=>{const id=p.id;state.patients[id]=undefined;delete state.patients[id];unpersist(id);select(null)});
+  const alta=p.status==='alta';
+  const bAlta=h('button',{class:'btn',type:'button',onclick:()=>{
+    if(alta){const q=clone(state.patients[state.selected]);q.status='ativo';q.altaEm='';commitPatient(q)}
+    else{state.altaForm=true;updateHeader()}}},alta?'Reabrir atendimento':'Dar alta');
+  let altaBox=null;
+  if(state.altaForm&&!alta){
+    const d=h('input',{type:'date',id:'altaDate',value:toISO(new Date()),style:'max-width:170px'});
+    altaBox=h('div',{class:'row',style:'align-items:flex-end'},
+      h('div',{class:'field'},h('label',{for:'altaDate'},'Data da alta'),d),
+      h('button',{class:'btn primary',type:'button',onclick:()=>{
+        const q=clone(state.patients[state.selected]);q.status='alta';q.altaEm=d.value||toISO(new Date());state.altaForm=false;commitPatient(q);
+        toast('Alta registrada. Baixe o prontuário em Word ou PDF.')}},'Confirmar alta'),
+      h('button',{class:'btn ghost',type:'button',onclick:()=>{state.altaForm=false;updateHeader()}},'Cancelar'));
+  }
+  refs.head.replaceChildren(
+    h('div',{class:'title'},h('h2',null,p.name),alta?h('span',{class:'chip alta'},'Alta em '+(p.altaEm?fmtBR(p.altaEm,true):'')):null),
+    h('div',{class:'counts'},at+' atendimento'+(at===1?'':'s')+' · '+fa+' falta'+(fa===1?'':'s')),
+    h('div',{class:'row',style:'align-items:flex-end'},
+      h('div',{class:'field f-conv'},h('label',{for:'pConv'},'Convênio'),conv)),
+    h('div',{class:'row'},
+      h('button',{class:'btn primary',type:'button',onclick:()=>exportRecord(state.patients[state.selected],'docx')},'Baixar prontuário (Word)'),
+      h('button',{class:'btn primary',type:'button',onclick:()=>exportRecord(state.patients[state.selected],'pdf')},'Baixar prontuário (PDF)'),
+      h('label',{style:'display:flex;gap:6px;align-items:center;margin:0;font-weight:400'},hdr,'Incluir cabeçalho com nome do paciente e do psicólogo')),
+    h('div',{class:'row'},bAlta,bRen,bDel),
+    altaBox);
+}
+function renameMode(p){
+  const inp=h('input',{id:'renameIn',value:p.name,'aria-label':'Novo nome'});
+  const done=()=>{state.renaming=false;updateHeader()};
+  const ok=()=>{const n=inp.value.replace(/\s+/g,' ').trim();if(!n){return}
+    const dup=Object.values(state.patients).find(x=>x.id!==p.id&&norm(x.name)===norm(n));
+    if(dup){toast('Já existe um paciente com esse nome.');return}
+    state.renaming=false;const q=clone(state.patients[p.id]);q.name=n;commitPatient(q)};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')ok();if(e.key==='Escape')done()});
+  refs.head.replaceChildren(h('div',{class:'row'},h('div',{class:'grow'},inp),h('button',{class:'btn primary',type:'button',onclick:ok},'Salvar nome'),h('button',{class:'btn',type:'button',onclick:done},'Cancelar')));
+  inp.focus();inp.select();
+}
+function updateTimeline(){
+  const p=state.patients[state.selected];if(!p||!refs.tl)return;
+  if(state.editingEntry&&!p.entries.some(e=>e.id===state.editingEntry))state.editingEntry=null;
+  const es=sortedEntries(p,!state.newestFirst);
+  const years=new Set(es.map(e=>e.date.slice(0,4)));
+  const head=h('div',{class:'tl-head'},h('h3',null,'Prontuário ('+es.length+' entrada'+(es.length===1?'':'s')+')'),
+    h('button',{class:'btn ghost sm',type:'button',onclick:()=>{state.newestFirst=!state.newestFirst;updateTimeline()}},state.newestFirst?'Mais recentes primeiro':'Mais antigas primeiro'));
+  if(!es.length){refs.tl.replaceChildren(head,h('p',{class:'hint',style:'margin:0'},'Nenhuma entrada ainda. A primeira entrada que você salvar aparece aqui.'));return}
+  refs.tl.replaceChildren(head,es.map(e=>entryEl(p,e,years.size>1)));
+}
+function entryEl(p,e,multi){
+  if(state.editingEntry===e.id){
+    return h('article',{class:'entry editing'},buildEditor({prefix:'ee',entry:e,patient:p,
+      onSave:data=>{state.editingEntry=null;updateEntry(state.patients[p.id],e.id,data)},
+      onCancel:()=>{state.editingEntry=null;updateTimeline()}}));
+  }
+  const bDel=h('button',{class:'btn ghost sm danger',type:'button'},'Excluir');
+  armConfirm(bDel,'Confirmar?',()=>deleteEntry(state.patients[p.id],e.id));
+  const none=!e.text&&e.kind==='atendimento';
+  return h('article',{class:'entry'},
+    h('div',{class:'edate'},fmtBR(e.date),h('small',null,e.date.slice(0,4))),
+    h('div',null,
+      e.kind==='falta'?h('span',{class:'chip falta'},'Falta'):e.kind==='encerramento'?h('span',{class:'chip enc'},'Encerramento'):null,
+      h('p',{class:'etext'+(none?' none':'')},none?'Sem anotação (veio da planilha importada).':e.text),
+      h('div',{class:'eact'},h('button',{class:'btn ghost sm',type:'button',onclick:()=>{state.editingEntry=e.id;updateTimeline()}},none?'Escrever anotação':'Editar'),bDel)));
+}
+
+function renderMonth(){
+  const ym=state.month;const m=monthModel(ym);
+  $('#monthPick').value=ym;
+  $('#monthInfo').textContent=m.rows.length+' atendimento'+(m.rows.length===1?'':'s')+' em '+monthName(ym)+' de '+ym.slice(0,4);
+  const host=$('#monthTable');
+  if(!m.rows.length){
+    host.replaceChildren(h('div',{class:'card empty'},h('h3',null,'Nenhum atendimento em '+monthName(ym)),
+      h('p',{class:'muted',style:'margin:6px 0 0'},'Cada entrada salva como Atendimento aparece aqui automaticamente. Troque o mês acima para ver outro período.')));
+  }else{
+    const known=new Set(state.cfg.convenios.map(c=>c.nome));
+    host.replaceChildren(h('div',{class:'tablewrap'},h('table',null,
+      h('thead',null,h('tr',null,h('th',null,'Dia'),h('th',null,'Nome do Paciente'),h('th',null,'Convênio do Paciente'))),
+      h('tbody',null,m.rows.map(r=>{
+        let cv;
+        if(known.has(r.conv))cv=r.conv;
+        else{
+          cv=h('select',{'aria-label':'Convênio de '+r.name});fillConvSelect(cv,r.conv);
+          cv.addEventListener('change',()=>{const q=clone(state.patients[r.pid]);q.convenio=cv.value;commitPatient(q)});
+        }
+        return h('tr',null,h('td',null,diaLabel(r.date)),h('td',null,r.name),h('td',null,cv));
+      })))));
+  }
+  const sum=$('#monthSum');
+  sum.replaceChildren(h('h3',null,'Resumo do mês'),
+    m.lines.map((l,i)=>h('div',{class:i===m.lines.length-1?'total':(l.indexOf('Convênio em branco')===0?'blank':'')},l)),
+    m.blank?h('p',{class:'note',style:'margin:8px 0 0'},'Escolha o convênio nas linhas em branco da tabela para contabilizar esses atendimentos.'):null);
+}
+
+function renderConfig(){
+  const host=$('#view-config');
+  const nome=h('input',{id:'cfgNome',value:state.cfg.nome,autocomplete:'off'});
+  const crp=h('input',{id:'cfgCrp',value:state.cfg.crp,autocomplete:'off',placeholder:'Ex.: 06/123456'});
+  const rows=state.cfg.convenios.map(c=>({orig:c.nome,nome:c.nome,valor:c.valor,rotulo:c.rotulo}));
+  const list=h('div',null);
+  const drawRows=()=>{
+    list.replaceChildren(...rows.map((r,i)=>{
+      const n=h('input',{id:'cv-n-'+i,value:r.nome,oninput:e=>{r.nome=e.target.value}});
+      const v=h('input',{id:'cv-v-'+i,value:money(r.valor||0),inputmode:'decimal',oninput:e=>{r.valor=parseFloat(String(e.target.value).replace(',','.'))||0}});
+      const l=h('input',{id:'cv-l-'+i,value:r.rotulo,oninput:e=>{r.rotulo=e.target.value}});
+      return h('div',{class:'crow'},
+        h('div',{class:'field'},i===0?h('label',{for:'cv-n-'+i},'Convênio'):h('label',{class:'sr',for:'cv-n-'+i},'Convênio'),n),
+        h('div',{class:'field'},i===0?h('label',{for:'cv-v-'+i},'Valor (R$)'):h('label',{class:'sr',for:'cv-v-'+i},'Valor'),v),
+        h('div',{class:'field'},i===0?h('label',{for:'cv-l-'+i},'Nome no resumo'):h('label',{class:'sr',for:'cv-l-'+i},'Nome no resumo'),l),
+        h('button',{class:'btn ghost sm danger',type:'button','aria-label':'Remover convênio',onclick:()=>{rows.splice(i,1);drawRows()}},'Remover'));
+    }));
+  };
+  drawRows();
+  const save=()=>{
+    const clean=rows.filter(r=>r.nome.trim());
+    const names=clean.map(r=>r.nome.trim());
+    if(new Set(names.map(norm)).size!==names.length){toast('Há convênios com o mesmo nome.');return}
+    clean.forEach(r=>{r.nome=r.nome.trim();r.rotulo=(r.rotulo||'').trim()||r.nome});
+    const renames=clean.filter(r=>r.orig&&r.orig!==r.nome);
+    renames.forEach(r=>{Object.values(state.patients).forEach(p=>{if(p.convenio===r.orig){const q=clone(p);q.convenio=r.nome;commitPatient(q)}})});
+    commitCfg({nome:nome.value.trim(),crp:crp.value.trim(),convenios:clean.map(r=>({nome:r.nome,valor:r.valor,rotulo:r.rotulo}))});
+    clean.forEach(r=>{r.orig=r.nome});
+    toast('Configurações salvas.');
+  };
+  /* importar planilha */
+  const file=h('input',{type:'file',id:'impXlsx',accept:'.xlsx'});
+  const yr=h('input',{type:'number',id:'impXlsxYear',value:new Date().getFullYear(),min:2000,max:2100});
+  const impMsg=h('p',{class:'hint',role:'status',style:'margin:0'});
+  const bImp=h('button',{class:'btn',type:'button',onclick:async()=>{
+    const f=file.files&&file.files[0];if(!f){impMsg.textContent='Escolha o arquivo .xlsx primeiro.';return}
+    impMsg.textContent='Importando';
+    try{const r=await importXlsx(f,Number(yr.value)||new Date().getFullYear());
+      impMsg.textContent=r.entradas+' atendimentos e '+r.novos+' pacientes novos importados.'+(r.novosConv?' '+r.novosConv+' convênio(s) novo(s) entraram com valor 0,00: ajuste acima.':'');
+      file.value='';
+    }catch(e){impMsg.textContent='Não consegui ler esta planilha. Confira se é o modelo com Dia, Nome do Paciente e Convênio.'}
+  }},'Importar planilha');
+  /* backup */
+  const bkFile=h('input',{type:'file',id:'bkFile',accept:'.json'});
+  const bkMsg=h('p',{class:'hint',role:'status',style:'margin:0'});
+  host.replaceChildren(h('div',{class:'stack',style:'max-width:760px'},
+    h('div',{class:'card stack'},h('h3',null,'Profissional'),
+      h('p',{class:'note',style:'margin:0'},'Aparece no topo da planilha e no cabeçalho do prontuário.'),
+      h('div',{class:'row'},h('div',{class:'field grow'},h('label',{for:'cfgNome'},'Nome'),nome),h('div',{class:'field',style:'flex:0 0 180px'},h('label',{for:'cfgCrp'},'CRP'),crp))),
+    h('div',{class:'card stack'},h('h3',null,'Convênios e valores'),
+      h('p',{class:'note',style:'margin:0'},'Convênios com o mesmo valor são somados numa linha só no resumo do mês, usando o "Nome no resumo". Confira os valores abaixo: foram preenchidos a partir da sua planilha de outubro.'),
+      list,
+      h('div',{class:'row'},h('button',{class:'btn',type:'button',onclick:()=>{rows.push({orig:'',nome:'',valor:0,rotulo:''});drawRows();const last=list.querySelector('.crow:last-child input');if(last)last.focus()}},'Adicionar convênio'))),
+    h('div',{class:'row'},h('button',{class:'btn primary',type:'button',onclick:save},'Salvar configurações')),
+    h('div',{class:'card stack'},h('h3',null,'Importar planilha de atendimentos'),
+      h('p',{class:'note',style:'margin:0'},'Cria os pacientes e os atendimentos a partir de uma planilha no seu modelo (colunas Dia, Nome do Paciente e Convênio). As entradas entram sem texto, para você escrever o prontuário depois.'),
+      h('div',{class:'row',style:'align-items:flex-end'},h('div',{class:'field grow'},h('label',{for:'impXlsx'},'Arquivo'),file),h('div',{class:'field',style:'flex:0 0 110px'},h('label',{for:'impXlsxYear'},'Ano'),yr),bImp),impMsg),
+    h('div',{class:'card stack'},h('h3',null,'Backup'),
+      h('p',{class:'note',style:'margin:0'},'Seus dados ficam guardados só neste aparelho, dentro do app, e não são enviados a lugar nenhum. Guarde também uma cópia: o arquivo de backup tem todos os pacientes e entradas, então guarde-o com cuidado.'),
+      h('div',{class:'row'},h('button',{class:'btn',type:'button',onclick:async()=>{
+        const data={versao:1,exportadoEm:new Date().toISOString(),config:state.cfg,pacientes:Object.values(state.patients)};
+        await saveFile('backup prontuarios '+toISO(new Date())+'.json',JSON.stringify(data));
+      }},'Baixar backup (.json)')),
+      h('div',{class:'row',style:'align-items:flex-end'},h('div',{class:'field grow'},h('label',{for:'bkFile'},'Restaurar backup'),bkFile),
+        h('button',{class:'btn',type:'button',onclick:async()=>{
+          const f=bkFile.files&&bkFile.files[0];if(!f){bkMsg.textContent='Escolha o arquivo de backup primeiro.';return}
+          try{
+            const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.pacientes))throw new Error('x');
+            for(const p of d.pacientes){if(!p||!p.id||String(p.id).slice(0,2)!=='p_')continue;const {id,...rest}=p;state.patients[id]=p;await persist(id,clone(rest))}
+            if(d.config){state.cfg=normCfg(d.config);await persist('config',clone(state.cfg))}
+            refresh();bkMsg.textContent=d.pacientes.length+' pacientes restaurados.';bkFile.value='';
+          }catch(e){bkMsg.textContent='Este arquivo não parece ser um backup deste app.'}
+        }},'Restaurar')),bkMsg),
+    h('div',{class:'card stack'},h('h3',null,'Sobre o texto melhorado'),
+      h('p',{class:'note',style:'margin:0'},'Neste app, o Melhorar texto usa a Correção rápida, que roda só no seu aparelho, sem internet. Em ambos os casos você revisa o resultado antes de salvar. Prefira primeiro nome ou iniciais ao identificar pacientes.'))));
+}
+
+/* ================= navegação e eventos ================= */
+function setView(v){
+  state.view=v;
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.view===v)));
+  ['pacientes','planilha','config'].forEach(n=>{$('#view-'+n).hidden=n!==v});
+  if(v==='config')renderConfig();
+  if(v==='planilha')renderMonth();
+  if(v==='pacientes'){refs.pid=undefined;buildPatientPane();renderList()}
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setView(t.dataset.view)));
+$('#addForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const id=addPatient($('#addName').value,$('#addConv').value);
+  $('#addName').value='';
+  if(id)select(id);
+});
+$('#search').addEventListener('input',e=>{state.search=e.target.value;renderList()});
+$('#monthPick').addEventListener('change',e=>{if(e.target.value){state.month=e.target.value;renderMonth()}});
+$('#dlXlsx').addEventListener('click',async()=>{
+  try{const buf=await buildXlsx(state.month);await saveFile('atendimentos_'+norm(monthName(state.month))+'_'+state.month.slice(0,4)+'.xlsx',buf)}
+  catch(e){toast('Não foi possível gerar a planilha. Se for a primeira vez, abra o app uma vez com internet para ele baixar os recursos de exportação.')}
+});
+
+window.__app={quickFix,parseRecord,monthModel,docxParts,state,addPatient,addEntry,select,setView,buildPrompt,cleanModel};
+
+setSaveState();
+buildPatientPane();
+initStore();
+if(navigator.onLine){setTimeout(()=>{['excel','pdf','zip'].forEach(n=>lib(n).catch(()=>{}))},4000)}
+})();
+</script>
+
+</body></html>
